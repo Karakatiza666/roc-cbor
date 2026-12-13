@@ -26,7 +26,7 @@ Features:
 
 | Item | Value |
 | --- | --- |
-| Version | 0.6.0. It changes the API of 0.5.1 (section "Changes", table "Migration from 0.5.1"). |
+| Version | 0.6.1. It has the API of 0.6.0. |
 | Module | `Cbor` (public), with nested types such as `Cbor.Value`, `Cbor.Raw`, `Cbor.Bytes`, `Cbor.Reader`, `Cbor.Writer`, and the stream types `Cbor.Items`, `Cbor.Entries`, `Cbor.ByteChunks`, `Cbor.TextChunks` and `Cbor.StreamWriter` |
 | Dependencies | none |
 | Compiler | the Zig compiler (nightlies of 2026). CI uses the nightly in `.roc-version` (`nightly-2026-11-19-54c51c9`). The 11-07 nightly and older do not compile 0.5.1 or later: use 0.5.0 with them. |
@@ -39,10 +39,10 @@ Features:
 ## Use
 
 Add the package to the header with its release URL. The release notes of each
-[release](https://github.com/Karakatiza666/roc-cbor/releases) give the URL. The latest release is 0.6.0.
+[release](https://github.com/Karakatiza666/roc-cbor/releases) give the URL. The latest release is 0.6.1.
 
 ```roc
-app [main!] { pf: platform "...", cbor: "https://github.com/Karakatiza666/roc-cbor/releases/download/0.6.0/BWQX6N63JpXQjThcHNgnRmiYp93ch2QTckFTxF98KAus.tar.zst" }
+app [main!] { pf: platform "...", cbor: "https://github.com/Karakatiza666/roc-cbor/releases/download/0.6.1/CQgMCaiRV5p3V7ZfgUWCcS9Txk7ZszeWkGDUhKCrnruK.tar.zst" }
 
 import cbor.Cbor
 ```
@@ -862,6 +862,15 @@ The model is the same as the model of `Json`. A peer that reads JSON sees the sa
 | A `List(U8)` writes a byte string. A peer that needs an array of numbers needs `Cbor.U8Array`. | One form for bytes on write |
 
 ## Changes
+
+### 0.6.1
+
+A patch release: no change of the API, of the bytes that are read or written, or of the errors.
+
+| Change | Detail |
+| --- | --- |
+| Warnings | The `nightly-2026-12-13-baadc6a` compiler warns "duplicate definition" when a local name (a parameter, a `let`, a pattern) has the name of a definition of the module. A warning makes `roc check` and `roc test` exit with an error. The locals of `src/Cbor.roc`, `tests/outside.roc`, `fuzz/stream.roc` and `fuzz/unions.roc` that did so have other names. |
+| Compiler | CI stays on `nightly-2026-11-19-54c51c9`. The package builds with no warnings on it and on `nightly-2026-12-13-baadc6a`, and `scripts/all_tests.sh` passes on both. |
 
 ### 0.6.0
 

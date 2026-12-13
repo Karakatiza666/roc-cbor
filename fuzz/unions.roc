@@ -31,7 +31,7 @@ Act := [Create, NotFound, SetMode(Kind), V2].{
 	}
 
 	encoder_for : Cbor -> (Act, Cbor.Writer -> Try(Cbor.Writer, []))
-	encoder_for = |_| |act, w| Cbor.encode_item(act_value(External, act), w)
+	encoder_for = |_| |action, w| Cbor.encode_item(act_value(External, action), w)
 }
 
 Sample : { shape : Shape, shapes : List(Shape), act : Act, acts : List(Act) }

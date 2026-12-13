@@ -340,12 +340,12 @@ Cbor :: {
 		## Text of the current text: the same rules as `bytes_chunk`, with the length in bytes of UTF-8. A `Str` is valid UTF-8,
 		## so each chunk is too.
 		text_chunk : Cbor.StreamWriter, Str -> Try({ bytes : List(U8), writer : Cbor.StreamWriter }, [CountMismatch])
-		text_chunk = |w, text| {
+		text_chunk = |w, str| {
 			Cbor.StreamWriter.(s) = w
-			len = text.count_utf8_bytes()
+			len = str.count_utf8_bytes()
 			match chunk_place(s, TextString, len)? {
-				Definite(next) => Ok({ bytes: text.to_utf8(), writer: Cbor.StreamWriter.(next) })
-				Chunk => Ok({ bytes: put_text(List.with_capacity(len + 9), text), writer: w })
+				Definite(next) => Ok({ bytes: str.to_utf8(), writer: Cbor.StreamWriter.(next) })
+				Chunk => Ok({ bytes: put_text(List.with_capacity(len + 9), str), writer: w })
 			}
 		}
 
@@ -492,13 +492,13 @@ Cbor :: {
 				h = head(state)?
 				until_end = indefinite_at(h, state.pos)
 				if h.major == 4 and (until_end or h.arg <= state.bytes.len() - h.next) {
-					strict = no_text(encoding)
+					item_rules = no_text(encoding)
 					var $s = at(state, h.next)
 					var $out = List.with_capacity(if (until_end) 0 else h.arg)
 					var $left = h.arg
 					while $left > 0 and !(until_end and at_break($s)) {
 						$left = $left - 1
-						n = int(strict, $s)?
+						n = int(item_rules, $s)?
 						$out = $out.append(narrow(n.value, $s.pos)?.to_u8_try() ? |_| InvalidCbor($s.pos))
 						$s = n.rest
 					}
@@ -893,8 +893,8 @@ Cbor :: {
 			for piece in r.pieces {
 				if $valid {
 					match Str.from_utf8(piece) {
-						Ok(text) => {
-							$texts = $texts.append(text)
+						Ok(piece_text) => {
+							$texts = $texts.append(piece_text)
 						}
 						Err(_) => {
 							$valid = Bool.False
@@ -3259,13 +3259,13 @@ dec_form_matches = |state, attos, end| {
 decimal_fraction : Cbor.Reader, Bool -> Try({ value : Dec, rest : Cbor.Reader }, [InvalidCbor(U64)])
 decimal_fraction = |state, lenient| {
 	bad = InvalidCbor(state.pos)
-	strict = plain
+	num_rules = plain
 	tag = head(state)?
 	arr = head(at(state, tag.next))?
 	if tag.arg != 4 or arr.major != 4 or arr.arg != 2 {
 		return Err(bad)
 	}
-	e = int(strict, at(state, arr.next))?
+	e = int(num_rules, at(state, arr.next))?
 	m = dec_mantissa(e.rest, lenient)?
 	attos = scale_pow10(m.value, e.value + 18) ? |_| bad
 	Ok({ value: Dec.from_attos(attos), rest: m.rest })

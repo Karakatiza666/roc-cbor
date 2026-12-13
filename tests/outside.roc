@@ -37,16 +37,16 @@ Handle := Str.{
 
 ## One item: the value, and the state after it.
 item : Rd, Try({ value : a, rest : Cbor.Reader }, Cbor.Error) -> Try({ value : a, rest : Rd }, Cbor.Error)
-item = |d, read|
-	match read {
+item = |d, result|
+	match result {
 		Ok({ value, rest }) => Ok({ value, rest: { ..d, r: rest } })
 		Err(e) => Err(e)
 	}
 
 ## The state after a step of a reader.
 step : Rd, Try(Cbor.Reader, Cbor.Error) -> Try(Rd, Cbor.Error)
-step = |d, read|
-	match read {
+step = |d, result|
+	match result {
 		Ok(rest) => Ok({ ..d, r: rest })
 		Err(e) => Err(e)
 	}
@@ -408,8 +408,8 @@ Probe := [
 	Keep,
 ].{
 	encoder_for : Out -> (Probe, Enc -> Try(Enc, err))
-	encoder_for = |_| |probe, e|
-		match probe {
+	encoder_for = |_| |shape, e|
+		match shape {
 			Nothing => Ok(e)
 			TwoRoot => seven(seven(e)?)
 			List(declared, written) => Cbor.encode_list_carry(e, declared, |c, add| items(c, add, written))

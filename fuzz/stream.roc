@@ -768,21 +768,21 @@ map_roots = |bytes| {
 }
 
 test! : { seed : U64, bytes : List(U8) } => Fuzz.Outcome
-test! = |input| {
-	chunkings = splits(input.bytes, input.seed)
+test! = |case| {
+	chunkings = splits(case.bytes, case.seed)
 	for set in sets {
-		check_set(input.bytes, chunkings, set)
+		check_set(case.bytes, chunkings, set)
 	}
 	for set in small_buffers {
-		check_set(input.bytes, chunkings, set)
+		check_set(case.bytes, chunkings, set)
 	}
-	for root in text_roots(input.bytes, input.seed) {
-		root_chunks = splits(root, input.seed.bitwise_xor(5))
+	for root in text_roots(case.bytes, case.seed) {
+		root_chunks = splits(root, case.seed.bitwise_xor(5))
 		check_chunks(root, root_chunks, base)
 		check_chunks(root, root_chunks, { ..base, allow: [IndefiniteLength] })
 	}
-	for root in map_roots(input.bytes) {
-		root_chunks = splits(root, input.seed.bitwise_xor(9))
+	for root in map_roots(case.bytes) {
+		root_chunks = splits(root, case.seed.bitwise_xor(9))
 		for set in sets {
 			check_entries("Dict(Str, U64)", root, root_chunks, set, text_keys)
 			check_entries("Dict(U64, Cbor.Value)", root, root_chunks, set, int_keys)
