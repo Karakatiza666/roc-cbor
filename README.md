@@ -26,7 +26,7 @@ Features:
 
 | Item | Value |
 | --- | --- |
-| Version | 0.6.1. It has the API of 0.6.0. |
+| Version | 0.6.2. It has the API of 0.6.0. |
 | Module | `Cbor` (public), with nested types such as `Cbor.Value`, `Cbor.Raw`, `Cbor.Bytes`, `Cbor.Reader`, `Cbor.Writer`, and the stream types `Cbor.Items`, `Cbor.Entries`, `Cbor.ByteChunks`, `Cbor.TextChunks` and `Cbor.StreamWriter` |
 | Dependencies | none |
 | Compiler | the Zig compiler (nightlies of 2026). CI uses the nightly in `.roc-version` (`nightly-2026-11-19-54c51c9`). The 11-07 nightly and older do not compile 0.5.1 or later: use 0.5.0 with them. |
@@ -39,10 +39,10 @@ Features:
 ## Use
 
 Add the package to the header with its release URL. The release notes of each
-[release](https://github.com/Karakatiza666/roc-cbor/releases) give the URL. The latest release is 0.6.1.
+[release](https://github.com/Karakatiza666/roc-cbor/releases) give the URL. The latest release is 0.6.2.
 
 ```roc
-app [main!] { pf: platform "...", cbor: "https://github.com/Karakatiza666/roc-cbor/releases/download/0.6.1/CQgMCaiRV5p3V7ZfgUWCcS9Txk7ZszeWkGDUhKCrnruK.tar.zst" }
+app [main!] { pf: platform "...", cbor: "https://github.com/Karakatiza666/roc-cbor/releases/download/0.6.2/CGp5jtb1pDwexpc9y2rNAALDYZ8dF4Ni4Wbe7iXjzutP.tar.zst" }
 
 import cbor.Cbor
 ```
@@ -862,6 +862,16 @@ The model is the same as the model of `Json`. A peer that reads JSON sees the sa
 | A `List(U8)` writes a byte string. A peer that needs an array of numbers needs `Cbor.U8Array`. | One form for bytes on write |
 
 ## Changes
+
+### 0.6.2
+
+A patch release: no change of the API, of the bytes that are read or written, or of the errors.
+
+| Change | Detail |
+| --- | --- |
+| Closures | Roc does not let a function close over a `var` (roc-lang/roc 5ef25697fd). Two functions in `src/Cbor.roc`, and two in `fuzz/`, read the value into a constant first. |
+| Tests | An empty list alone gives its values no type, and so no `encoder_for`. The empty lists of `tests/stream_adapters.roc` have the type `List(U64)`. |
+| Compiler | CI stays on `nightly-2026-11-19-54c51c9`. `scripts/all_tests.sh` passes on it and on the reify nightly `nightly-reify-2026-12-28-e3c2e07`. |
 
 ### 0.6.1
 
