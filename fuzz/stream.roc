@@ -294,7 +294,8 @@ root_model = |bytes, set, major| {
 		if $p >= bytes.len() {
 			return Err($last)
 		}
-		h = head_at(bytes, $p, padded) ? |_| $p
+		p = $p
+		h = head_at(bytes, p, padded) ? |_| p
 		if $count >= set.max_items or $depth >= set.max_depth {
 			return Err($p)
 		}

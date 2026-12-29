@@ -499,7 +499,8 @@ Cbor :: {
 					while $left > 0 and !(until_end and at_break($s)) {
 						$left = $left - 1
 						n = int(item_rules, $s)?
-						$out = $out.append(narrow(n.value, $s.pos)?.to_u8_try() ? |_| InvalidCbor($s.pos))
+						pos = $s.pos
+						$out = $out.append(narrow(n.value, pos)?.to_u8_try() ? |_| InvalidCbor(pos))
 						$s = n.rest
 					}
 					Ok({ value: Cbor.U8Array.($out), rest: if (until_end) at($s, $s.pos + 1) else $s })
@@ -3003,7 +3004,8 @@ sort_known_maps = |out, maps| {
 	# The inner maps come first in `maps`, so each key is compared in its sorted form.
 	for i in (0.U64).until(maps.len()) {
 		entries = entry_spans(maps.get(i) ?? { head: 0, at: 0, end: 0, items: [] })
-		keys = entries.map(|e| emit(out, regions, $orders, e.key, e.value))
+		orders = $orders
+		keys = entries.map(|e| emit(out, regions, orders, e.key, e.value))
 		places : List(U64)
 		places = (0.U64).until(entries.len()).collect()
 		sorted = places.sort_with(|a, b| order_bytes(keys.get(a) ?? [], keys.get(b) ?? []))

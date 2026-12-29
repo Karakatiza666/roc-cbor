@@ -404,7 +404,8 @@ count_items = |bytes| {
 		b = bytes.get($p) ?? 0
 		info = b.bitwise_and(31)
 		size = if (info < 24) 0 else if (info == 24) 1 else if (info == 25) 2 else if (info == 26) 4 else 8
-		arg = (0.U64).until(size).fold(if (info < 24) info.to_u64() else 0, |n, i| n.shl_wrap(8).bitwise_or((bytes.get($p + 1 + i) ?? 0).to_u64()))
+		p = $p
+		arg = (0.U64).until(size).fold(if (info < 24) info.to_u64() else 0, |n, i| n.shl_wrap(8).bitwise_or((bytes.get(p + 1 + i) ?? 0).to_u64()))
 		major = b.shr_zf_wrap(5)
 		# A string has its bytes after the head. Floats and simple values have only the head.
 		$p = $p + 1 + size + if (major == 2 or major == 3) arg else 0
